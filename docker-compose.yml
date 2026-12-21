@@ -1,0 +1,11 @@
+services:
+  pokesearch:
+    build: .
+    ports: ["8000:8000"]
+    volumes:
+      - ./index:/app/index:ro                          # read-only: the app can never change the labels
+      - hf-cache:/home/app/.cache/huggingface          # SigLIP and Valen download once
+    environment:
+      - POKESEARCH_FAST=${POKESEARCH_FAST:-0}
+volumes:
+  hf-cache:
