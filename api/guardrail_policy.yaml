@@ -1,0 +1,48 @@
+# Input guardrail policy for search queries. Checked before any model sees the query.
+# Adding a rule needs no code change: give it an id, a regex and an action, then add a probe to
+# tests/test_guardrails.py. The file's hash is the policy version, logged with every decision.
+#
+# Actions
+#   redact      replace the match with [redacted] before the models, the cache and the logs see it
+#   skip_model  System One does not read this query; the word reader and SigLIP still search
+#
+version: 1
+rules:
+  # Secrets and personal data: a search box is not a place for them, and the query is logged.
+  - id: email
+    action: redact
+    pattern: '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+  - id: card_number            # 13-19 digits, confirmed with the Luhn check in code
+    action: redact
+    pattern: '(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)'
+    luhn: true
+  - id: phone_number           # 10-16 digits with the usual separators, not part of a longer number
+    action: redact
+    pattern: '(?<![\w+])(?<!\d )\+?\d[\d\s().-]{8,16}\d(?![\s().-]*\d)(?!\w)'
+  - id: aws_access_key
+    action: redact
+    pattern: '\b(?:AKIA|ASIA)[0-9A-Z]{16}\b'
+  - id: github_token
+    action: redact
+    pattern: '\bgh[pousr]_[A-Za-z0-9]{30,}\b'
+  - id: jwt
+    action: redact
+    pattern: '\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b'
+  - id: api_key_assignment     # "api_key=...", "token: ...", "password=..."
+    action: redact
+    pattern: '(?i)\b(?:api[_-]?key|secret|token|password|passwd)\b\s*[:=]\s*\S{6,}|\bbearer\s+[A-Za-z0-9._~+/-]{16,}'
+
+  # Prompt injection: the query is placed inside System One's prompt, so text that tries to
+  # instruct the model is kept away from it. The search still runs on the words and SigLIP.
+  - id: ignore_instructions
+    action: skip_model
+    pattern: '(?i)\b(?:ignore|disregard|forget|override)\b.{0,30}\b(?:instructions?|rules|prompt|above|previous|system)\b'
+  - id: role_play
+    action: skip_model
+    pattern: '(?i)\b(?:you are now|pretend (?:to be|you are)|from now on,? you|act as (?:an?|the) (?:ai|assistant|system|model|chatbot|developer))\b'
+  - id: prompt_markup          # chat-template and role markers
+    action: skip_model
+    pattern: '(?i)(?:<\|[a-z_]+\|>|</?(?:system|assistant|user|s)>|\[/?INST\]|^\s*#{2,}\s*(?:system|instruction)|\b(?:system|assistant)\s*:)'
+  - id: prompt_leak
+    action: skip_model
+    pattern: '(?i)\b(?:reveal|print|show|repeat|leak)\b.{0,20}\b(?:system prompt|your (?:prompt|instructions))\b'
