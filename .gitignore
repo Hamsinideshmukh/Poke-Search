@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Data and model outputs (index/ is built by notebooks/kaggle_build_index_v3.ipynb)
+index/
+results*.html
+
+# Frontend
+web/node_modules/
+web/dist/
+*.tsbuildinfo
+
+# Local
+.env
+.vscode/
+.idea/
+.DS_Store
