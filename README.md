@@ -41,8 +41,7 @@ At search time the same model answers the same 22 questions about the query. Sea
 
 ## Demo
 
-▶ **[Watch the demo](DRIVE_LINK_HERE)**
-<!-- Replace DRIVE_LINK_HERE with the Google Drive link to the demo video. -->
+▶ **[Watch the demo](Link to video in the email)**
 
 ## Evaluation
 
@@ -131,4 +130,3 @@ This project stands on open work. Thanks to the Valen team for releasing [Valen-
 
 <br>
 
-<p align="center"><sub>Built by <a href="https://github.com/Hamsinideshmukh">Hamsini Deshmukh</a></sub></p>
